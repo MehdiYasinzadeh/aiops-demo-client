@@ -1,0 +1,20 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: api-transmitter-demo
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  opentelemetry:
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTLP_LOGS_ENDPOINT:http://localhost:8080/v1/logs}
+          transport: http
+
+demo:
+  auto-run: ${DEMO_AUTO_RUN:false}
