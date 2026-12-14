@@ -16,4 +16,22 @@ curl -X POST localhost:8081/api/simulate-burst     # emits 10 normal + 3 error e
 
 The logs appear in Grafana as service `api-transmitter-demo` (unless `spring.application.name` is changed). The three errors become three separate incidents with an AI root cause each. They are emitted close together on one thread on purpose: that is the situation the orchestrator's input hygiene ([ADR 0006](../aiops-orchestrator/docs/adr/0006-rca-input-hygiene_EN.md)) has to handle.
 
+## Error corpus from real logs
+
+`scripts/extract_errors.py` (Python 3.9+, standard library only) pulls every `ERROR`/`FATAL` event with its stack trace and the 20 preceding events out of a Spring/Logback log file, one JSON object per line:
+
+```bash
+python3 scripts/extract_errors.py /path/to/app.log          # -> log-corpus/app.jsonl
+python3 -m unittest discover -s scripts                     # tests
+```
+
+`log-corpus/` holds real log data and is git-ignored; never commit it.
+
+Replay a corpus into the orchestrator, one error per request (use a new `--service` name per run):
+
+```bash
+python3 scripts/replay_errors.py log-corpus/app.jsonl --service app-run1
+python3 scripts/replay_errors.py log-corpus/app.jsonl --service app-dup --limit 1 --repeat 20   # counter check
+```
+
 This is a demo tool, not a library; do not point it at a production orchestrator.

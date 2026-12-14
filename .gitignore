@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Real log data extracted for testing (never commit) ###
+log-corpus/
+__pycache__/
